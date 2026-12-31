@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kejutan Tahun Baru buat Sayang</title>
+  <style>
+    :root {
+      --bg: #fff8dc;
+      --card: #fffdf5;
+      --accent: #f4c430;
+      --accent-dark: #d9a414;
+      --text: #4a3b16;
+      --muted: #8a733b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, #fff0b3 0 18px, transparent 19px),
+        radial-gradient(circle at 85% 15%, #ffe699 0 22px, transparent 23px),
+        radial-gradient(circle at 20% 85%, #ffe699 0 20px, transparent 21px),
+        radial-gradient(circle at 80% 80%, #fff0b3 0 24px, transparent 25px),
+        var(--bg);
+    }
+    .box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 2px solid #f7df8b;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 14px 35px rgba(180, 140, 20, 0.14);
+      position: relative;
+    }
+    .music-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1.5px solid #f2d472;
+      background: #fff9e6;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    h1, h2 { margin: 8px 0; }
+    p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; }
+    .dots { font-size: 20px; letter-spacing: 6px; margin: 12px 0 16px; color: var(--accent-dark); }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    button {
+      border: 1.5px solid #f2d472;
+      background: #fff9e6;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    .primary {
+      width: 100%;
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #3a2b07;
+      margin-top: 8px;
+    }
+    .secondary { background: #fff; font-weight: 600; }
+    .msg-card {
+      background: #fff9e3;
+      border: 1.5px solid #f5df93;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 12px 0 16px;
+      white-space: pre-line;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .emoji-hero { font-size: 56px; margin: 10px 0 12px; }
+    .err { color: #c0392b; font-size: 13px; min-height: 18px; }
+    .clue { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <!-- File lagu lokal: taruh about-you.mp3 di folder yang sama dengan index.html -->
+  <audio id="bgm" src="about-you.mp3" loop preload="auto"></audio>
+
+  <div class="box">
+    <button id="music-toggle" class="music-btn" onclick="toggleMusic()">🎵 About You: OFF</button>
+
+    <!-- 1. Layar PIN -->
+    <section id="s-pin" class="screen active">
+      <div class="emoji-hero">🐥💛🐥</div>
+      <h2>halo sayang!! 🤍</h2>
+      <p>coba masukin tanggal jadian kita duluu hihiii</p>
+      <div id="dots" class="dots">○ ○ ○ ○ ○ ○</div>
+      <div id="err" class="err"></div>
+      <div class="keypad">
+        <button onclick="pressKey('1')">1</button>
+        <button onclick="pressKey('2')">2</button>
+        <button onclick="pressKey('3')">3</button>
+        <button onclick="pressKey('4')">4</button>
+        <button onclick="pressKey('5')">5</button>
+        <button onclick="pressKey('6')">6</button>
+        <button onclick="pressKey('7')">7</button>
+        <button onclick="pressKey('8')">8</button>
+        <button onclick="pressKey('9')">9</button>
+        <button class="secondary" onclick="clearPin()">C</button>
+        <button onclick="pressKey('0')">0</button>
+        <button class="secondary" onclick="backPin()">⌫</button>
+      </div>
+      <div class="clue">clue: tanggal jadian kita (DDMMYY) 🤍</div>
+    </section>
+
+    <!-- 2. Berhasil dibuka -->
+    <section id="s-unlocked" class="screen">
+      <div class="emoji-hero">🥳💛</div>
+      <h2>WAAAAA!! berhasil dibukaaa</h2>
+      <p>ternyata sayang masih inget tanggal jadian kita hihi</p>
+      <button class="primary" onclick="go('s-ready')">tap disini sayang 🤍</button>
+    </section>
+
+    <!-- 3. Konfirmasi siap -->
+    <section id="s-ready" class="screen">
+      <div class="emoji-hero">🧸✨</div>
+      <p>sayang, udah siap masuk ke tahun yang baru bareng aku??</p>
+      <button class="primary" onclick="go('s-intro')">OF COURSEEEE!!</button>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="pikirDulu()">hmm pikir-pikir dulu</button>
+      <div id="pikir-msg" class="clue"></div>
+    </section>
+
+    <!-- 4. Intro sebelum surat -->
+    <section id="s-intro" class="screen">
+      <div class="emoji-hero">🌙💛</div>
+      <h2>YEAYYYY!!</h2>
+      <p>makasih udah mau buka kejutan kecil dari aku. ada pesan spesial buat sayang 🤍</p>
+      <button class="primary" onclick="openLetter()">GASSS BUKA!! 🤍</button>
+    </section>
+
+    <!-- 5. Surat Tahun Baru -->
+    <section id="s-cards" class="screen">
+      <h2>selamat tahun baru sayangku♥️</h2>
+      <div id="card-body" class="msg-card">haiii sayanggg selamat tahun baru yaa!!! akhirnya kita sampai juga di tahun yang baru. sebelum semuanya mulai sibuk lagi, sipa mau nyempetin buat bilang sesuatu ke manusia paling spesial yang sipa punya. iyaaaa, kamu “irqam maulana”😚
+
+pertama-tama, makasih banyak ya udah hadir di hidup sipa. makasih udah jadi bagian dari hari-hari sipa, udah mau dengerin cerita random sipa, nemenin sipa, ngadepin sifat sipa yang kadang ngeselin, dan tetep bertahan sama sipa sampai sekarang🥹
+
+di tahun yang baru ini sipa punya banyak harapan buat kita. sipa pengen kita jadi lebih dewasa, lebih sabar, lebih terbuka, dan pastinya lebih ngerti satu sama lain. 
+
+sipa tau hubungan kita nggak selalu mudah. ada hari-hari yang mungkin melelahkan, ada salah paham, ada hal-hal kecil yang kadang bikin kita sama-sama belajar. tapi sipa mau kita selalu punya alasan buat memperbaiki semuanya. bukan tentang siapa yang paling benar, tapi tentang gimana caranya kita tetap saling menilih dan saling menghargai.sipa bersyukur karena kita masih di sini, masih sama-sama berusaha, dan masih memilih satu sama lain.
+
+sipa juga berharap semoga tahun ini jadi tahun yang baik buat irqam. semoga semua hal yang lagi irqam perjuangin bisa pelan-pelan tercapai. semoga rezeki irqam di lancarkan, kesehatan di jaga, dan semua doa yang selama ini irqam simpan bisa menemukan jalannya buat terkabul aaamiinn…🤲🏻. jangan terlalu keras sama diri sendiri yaa sayang, irqam juga berhak istirahat dan bahagia.
+
+kalau nanti ada hari-hari yang berat, please remember that you are not alone. irqam punya sipa yang siap dengerin cerita sayang, nemenin sayang, dan jadi tempat sayang pulang ketika dunia terasa capek. irqam nggak harus selalu keliatan kuat di depan sipa. kalau capek, cerita aja. kalau sedih, nggak apa-apa buat nangis. sipa pengen irqam jadi diri sendiri saat sama sipa.
+
+satu hal lagi yang pengen sipa bilang, semoga di tahun ini kita punya lebih banyak kesempatan buat ketemu, bikin kenangan baru, pergi ke tempat-tempat lucu, foto bareng, ketawa sampai lupa waktu, dan melakukan banyak hal sederhana yang nantinya bakal kita rindukan🥺.
+
+thank you for being my favorite person, thank you for making ordinary days feel a little more special. sipa harap irqam nggak pernah ngerasa kalau kehadiran irqam itu biasa aja buat sipa. karena honestly, having you is one of my favorite things in life. 🤍
+
+so let’s start this new chapter together, shall we? semoga di 2027 ini kita masih bisa saling menggenggam, saling support, saling sayang, dan menciptakan banyak cerita yang bisa kita kenang nanti. i love u more sayang🤍</div>
+      <button class="primary" onclick="replay()">replay 🤍</button>
+    </section>
+  </div>
+
+  <script>
+    const PIN_BENAR = "260626";
+    let pin = "";
+
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("music-toggle");
+
+    function tryPlayMusic() {
+      if (bgm.paused) {
+        bgm.play().then(() => {
+          musicBtn.textContent = "🎵 About You: ON";
+        }).catch(() => {});
+      }
+    }
+
+    function toggleMusic() {
+      if (bgm.paused) {
+        bgm.play().then(() => {
+          musicBtn.textContent = "🎵 About You: ON";
+        }).catch(() => {
+          musicBtn.textContent = "🎵 Cek file about-you.mp3";
+        });
+      } else {
+        bgm.pause();
+        musicBtn.textContent = "🎵 About You: OFF";
+      }
+    }
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function renderDots() {
+      const filled = "● ".repeat(pin.length);
+      const empty = "○ ".repeat(Math.max(0, PIN_BENAR.length - pin.length));
+      document.getElementById("dots").textContent = (filled + empty).trim();
+    }
+
+    function pressKey(d) {
+      tryPlayMusic();
+      if (pin.length >= PIN_BENAR.length) return;
+      pin += d;
+      document.getElementById("err").textContent = "";
+      renderDots();
+      if (pin.length === PIN_BENAR.length) {
+        if (pin === PIN_BENAR) {
+          setTimeout(() => go("s-unlocked"), 220);
+        } else {
+          document.getElementById("err").textContent = "salah tanggal, coba lagi yaa sayang!";
+          setTimeout(clearPin, 350);
+        }
+      }
+    }
+
+    function clearPin() { pin = ""; renderDots(); }
+    function backPin() { pin = pin.slice(0, -1); renderDots(); }
+
+    function pikirDulu() {
+      document.getElementById("pikir-msg").textContent = "LAHHH kok mikir-mikir, ayoo dong sayang 😤";
+    }
+
+    function openLetter() {
+      document.getElementById("card-body").scrollTop = 0;
+      go("s-cards");
+    }
+
+    function replay() {
+      pin = "";
+      renderDots();
+      go("s-pin");
+    }
+  </script>
+</body>
+</html>
